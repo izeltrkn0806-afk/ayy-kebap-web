@@ -1,0 +1,9 @@
+{
+  "name": "ayy-kebap",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "stripe": "^22.0.0"
+  }
+}
