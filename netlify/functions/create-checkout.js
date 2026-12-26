@@ -2,6 +2,7 @@
 // Der geheime Schlüssel bleibt hier auf dem Server (Netlify-Variable STRIPE_SECRET_KEY).
 // WICHTIG: Preise stehen HIER und in index.html. Bei Preisänderungen beide anpassen!
 const Stripe = require("stripe");
+const { pruefeLieferung } = require("../lib/entfernung");
 
 const S = ["Kräuter","Knoblauch","Scharf","Ketchup","Mayo","Ohne Soße"];
 const K = ["Ketchup","Mayo","Kräuter","Knoblauch"];
@@ -125,7 +126,7 @@ exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return antwort(405, { fehler: "Nur POST erlaubt." });
   if (!process.env.STRIPE_SECRET_KEY) {
     console.error("STRIPE_SECRET_KEY fehlt in den Netlify-Einstellungen.");
-    return antwort(500, { fehler: "Online-Zahlung ist noch nicht eingerichtet." });
+    return antwort(500, { fehler: "Online-Zahlung ist noch nicht eingerichtet: STRIPE_SECRET_KEY fehlt in Netlify." });
   }
   try {
     let daten;
@@ -140,6 +141,13 @@ exports.handler = async (event) => {
       Adresse: feld(daten.kunde.adresse, 250, true),
       Bemerkung: feld(daten.kunde.bemerkung, 450),
     };
+    const plz = feld(daten.kunde.plz, 5, true);
+    const lage = await pruefeLieferung(kunde.Adresse, plz);
+    pruefe(lage.status !== "zu_weit", `Leider liefern wir nur bis 5 km Fahrweg. Zu dir sind es ca. ${String(lage.km).replace(".", ",")} km.`);
+    pruefe(lage.status !== "unbekannt", "Adresse nicht gefunden. Bitte prüfe Schreibweise, Hausnummer und PLZ.");
+    pruefe(lage.status === "ok", "Die Entfernung kann gerade nicht geprüft werden. Bitte versuch es gleich noch einmal.");
+    kunde.Adresse += ", " + plz;
+    kunde.Entfernung = `ca. ${String(lage.km).replace(".", ",")} km`;
     const posten = daten.artikel.map(artikel);
     const bestellung = posten.map((p, i) => `${i + 1}) ${p.name}${p.text ? " [" + p.text + "]" : ""}`).join("; ");
 
@@ -163,13 +171,15 @@ exports.handler = async (event) => {
       })),
       metadata,
       payment_intent_data: { description: beschreibung.slice(0, 1000), metadata }, // sichtbar bei der Zahlung
-      success_url: `${basis}/success.html`,
+      success_url: `${basis}/?paid=1&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${basis}/#karte`,
     });
     return antwort(200, { url: session.url });
   } catch (err) {
     if (err instanceof Eingabefehler) return antwort(400, { fehler: err.message });
     console.error(err);
-    return antwort(500, { fehler: "Online-Zahlung ist gerade nicht möglich." });
+    // Genaue Meldung anzeigen, Schlüssel dabei unkenntlich machen
+    const meldung = String(err.message || err).replace(/(sk|rk)_(test|live)_[^\s"']+/g, "$1_$2_…");
+    return antwort(500, { fehler: "Stripe: " + meldung });
   }
 };
