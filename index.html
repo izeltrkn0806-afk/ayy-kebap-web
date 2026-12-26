@@ -70,9 +70,8 @@ dialog h4{font-size:1.2rem;margin:18px 0 4px}
 textarea{width:100%;min-height:140px;margin:10px 0;font:14px/1.4 monospace}
 #form label:not(.chip){display:block;margin-bottom:10px;font-weight:700}
 #form input:not([type=radio]){display:block;width:100%;font:inherit;font-weight:400;padding:10px;background:var(--w);color:var(--s);border:0;border-radius:0;min-height:46px;color-scheme:light}
-.knoepfe{display:flex;gap:8px;align-items:stretch}
-.knoepfe .btn{margin:0;padding:12px}
-.knoepfe [type=submit]{flex:1}
+.knoepfe{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.knoepfe .btn{margin:0;padding:6px 8px;font-size:.83rem;line-height:1.5}
 /* ========= WEITERE SEKTIONEN ========= */
 section.block{padding:32px 0;border-bottom:8px solid var(--r)}
 section.block h2{color:var(--r)}
@@ -82,6 +81,11 @@ section.block h2{color:var(--r)}
 .ph{background:#fff;color:#c00;padding:0 4px;font-weight:700}  /* markiert Platzhalter */
 footer{padding:24px 0 120px}
 footer button{background:none;border:0;color:var(--w);text-decoration:underline;font:inherit;cursor:pointer;padding:8px 16px 8px 0}
+#sendehinweis{margin:6px 0 0;padding:8px 12px;border-left:3px solid var(--r);background:var(--g);color:var(--w);font-size:.92rem;line-height:1.4}
+#bezahlt a.btn{display:block;text-align:center;margin:12px 0}
+#bezahlt [hidden]{display:none}
+#lieferinfo{margin:0 0 10px;font-size:.92rem}
+#lieferinfo.nein{color:#ff6b6b;font-weight:700}
 </style>
 </head>
 <body>
@@ -153,20 +157,19 @@ footer button{background:none;border:0;color:var(--w);text-decoration:underline;
 <form id="form">
   <label>Name<input name="name" required autocomplete="name"></label>
   <label>Telefonnummer<input name="telefon" type="tel" required autocomplete="tel"></label>
-  <label>Adresse<input name="adresse" required autocomplete="street-address" placeholder="Straße, Hausnummer, ggf. PLZ/Ort"></label>
+  <label>Adresse<input name="adresse" required autocomplete="street-address" placeholder="Straße und Hausnummer"></label>
+  <label>Postleitzahl<input name="plz" required inputmode="numeric" maxlength="5" autocomplete="postal-code"></label>
+  <p id="lieferinfo" role="status">Wir liefern bis 5 km Fahrweg.</p>
+  <p style="margin:-6px 0 12px;font-size:.75rem;opacity:.65">Fahrweg berechnet mit <a href="https://openrouteservice.org" target="_blank" rel="noopener">openrouteservice.org</a> (HeiGIT), Kartendaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a></p>
   <label>Bemerkung (optional)<input name="notiz"></label>
   <fieldset><legend>Wie möchtest du bezahlen?</legend>
-    <label class="chip"><input type="radio" name="weg" value="uebergabe" checked><span>Bar / Karte bei Übergabe (per WhatsApp bestellen)</span></label>
-    <label class="chip" style="opacity:.45"><input type="radio" name="weg" value="online" disabled><span style="cursor:not-allowed">Online bezahlen (Karte, Apple Pay, Google Pay, PayPal via Stripe)</span></label>
-    <p style="margin:2px 0 0 6px;font-size:.85rem;font-weight:700;color:#ff6b6b">Zurzeit ist Stripe nicht verfügbar.</p>
-  </fieldset>
-  <fieldset id="art"><legend>Zahlungsart</legend>
-    <label class="chip"><input type="radio" name="zahlung" value="Bar bei Lieferung / Abholung" checked><span>Bar bei Lieferung / Abholung</span></label>
-    <label class="chip"><input type="radio" name="zahlung" value="Kartenzahlung (EC/Kreditkarte) bei Übergabe"><span>Kartenzahlung (EC/Kreditkarte) bei Übergabe</span></label>
+    <label class="chip"><input type="radio" name="weg" value="bar" checked><span>Bar / Karte bei Übergabe (per WhatsApp bestellen)</span></label>
+    <label class="chip"><input type="radio" name="weg" value="online"><span>Online bezahlen (Karte, Apple Pay, Google Pay, PayPal, Klarna / Sofort)</span></label>
+    <p style="margin:2px 0 0 6px;font-size:.85rem;opacity:.75">Sicher abgewickelt über Stripe</p>
   </fieldset>
   <div class="knoepfe"><button class="btn" type="submit" id="senden">Jetzt per WhatsApp bestellen</button><button class="btn leer" type="button" data-close>Schließen</button></div>
+  <p id="sendehinweis">Wichtig: Tippe danach in WhatsApp noch auf <b>„Senden“</b>. Erst dann kommt deine Bestellung bei uns an.</p>
 </form>
-<p id="zeithinweis">Die geschätzte Liefer-/Abholzeit beträgt in der Regel ca. 30–45 Minuten. Sobald deine WhatsApp-Bestellung bei uns eingeht, bestätigen wir dir dort sofort die genaue Zeit.</p>
 <p id="status" role="status"></p>
 <textarea id="text" readonly hidden aria-label="Bestellung als Text"></textarea>
 </dialog>
@@ -196,11 +199,23 @@ footer button{background:none;border:0;color:var(--w);text-decoration:underline;
 <p>Unser Hosting-Anbieter <span class="ph">[NAME UND ANSCHRIFT DES HOSTERS]</span> verarbeitet beim Aufruf technische Daten (z. B. IP-Adresse, Zeitpunkt, Browser), um die Seite sicher auszuliefern (Art. 6 Abs. 1 lit. f DSGVO). Speicherdauer: <span class="ph">[DAUER]</span>.</p>
 <h4>Anruf und E-Mail</h4>
 <p>Wenn du uns kontaktierst, verwenden wir deine Angaben nur zur Bearbeitung deiner Anfrage oder Bestellung (Art. 6 Abs. 1 lit. b bzw. f DSGVO) und löschen sie, sobald sie nicht mehr nötig sind und keine gesetzlichen Aufbewahrungsfristen bestehen.</p>
+<h4>Online-Zahlung mit Stripe</h4>
+<p>Wählst du „Online bezahlen“, übermitteln wir Name, Telefonnummer, Adresse, Bemerkung und Bestellung an Stripe (Stripe Payments Europe, Ltd., Irland). Deine Zahlungsdaten gibst du direkt bei Stripe ein. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Näheres: stripe.com/de/privacy</p>
+<h4>Prüfung des Liefergebiets</h4>
+<p>Um den Fahrweg zu dir zu berechnen, fragt unser Server den Dienst openrouteservice des Heidelberg Institute for Geoinformation Technology (HeiGIT) ab. Übermittelt werden Straße, Hausnummer und Postleitzahl, weder Name noch Telefonnummer. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
 <h4>Link zu Google Maps</h4>
 <p>Erst wenn du auf „Route in Google Maps öffnen“ klickst, verlässt du unsere Seite. Dann gelten die Datenschutzhinweise von Google.</p>
 <h4>Deine Rechte</h4>
 <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Du kannst dich bei einer Aufsichtsbehörde beschweren, z. B. bei der Berliner Beauftragten für Datenschutz und Informationsfreiheit.</p>
 <button class="btn leer" data-close>Schließen</button>
+</dialog>
+
+<dialog id="bezahlt" aria-labelledby="bz-titel">
+  <h2 id="bz-titel">Zahlung wird geprüft …</h2>
+  <p id="bz-text" role="status">Einen Moment bitte.</p>
+  <a class="btn" id="bz-senden" target="_blank" rel="noopener" hidden>Bestellung jetzt per WhatsApp absenden</a>
+  <button class="btn leer" type="button" id="bz-neu" hidden>Erneut prüfen</button>
+  <button class="btn leer" type="button" data-close>Schließen</button>
 </dialog>
 
 <script>
@@ -365,9 +380,9 @@ $("#menu").innerHTML = KARTE.map(k => `<section id="${k.id}"><h3>${k.titel}</h3>
 $("#nav").innerHTML = KARTE.map(k => `<a href="#${k.id}">${k.titel}</a>`).join("") + `<a href="#kontakt">Kontakt</a>`;
 
 let korb = [];
-try { korb = JSON.parse(sessionStorage.getItem("korb")) || []; } catch {}
+try { korb = JSON.parse(localStorage.getItem("korb")) || []; } catch {}
 function zeige(){
-  try { sessionStorage.setItem("korb", JSON.stringify(korb)); } catch {}
+  try { localStorage.setItem("korb", JSON.stringify(korb)); } catch {}
   const summe = korb.reduce((s,p) => s + p.preis, 0);
   $("#leiste").hidden = !korb.length;
   $("#summe").textContent = `${korb.length} Artikel · ${euro(summe)}`;
@@ -410,25 +425,51 @@ document.addEventListener("click", e => {
   if (t.hasAttribute("data-close")) t.closest("dialog").close();
   if (t.dataset.weg) { korb.splice(+t.dataset.weg,1); zeige(); }
 });
-$("#form").addEventListener("submit", e => {          // Bestellung per WhatsApp
+const lagen = {};                                    // schon geprüfte Adressen
+async function lieferpruefung(){
+  const el = $("#form").elements, adresse = el.adresse.value.trim(), plz = el.plz.value.trim(), info = $("#lieferinfo");
+  const zeigeInfo = (text, nein) => { info.textContent = text; info.className = nein ? "nein" : ""; };
+  if (!/\d/.test(adresse) || !/^\d{5}$/.test(plz)){ zeigeInfo("Wir liefern bis 5 km Fahrweg."); return null; }
+  const key = adresse + "|" + plz;
+  if (!lagen[key]){
+    zeigeInfo("Adresse wird geprüft …");
+    lagen[key] = fetch("/.netlify/functions/check-delivery?strasse=" + encodeURIComponent((adresse.match(/^(.*?[^\d\s]\s*\d+\s*[a-zA-Z]?)(?![.\wäöüÄÖÜß])/) || [0, adresse])[1]) + "&plz=" + plz)
+      .then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => ({status:"fehler"}));
+  }
+  const lage = await lagen[key];
+  lagen[key] = lage;
+  if (lage.status == "fehler") delete lagen[key];
+  if (el.adresse.value.trim() + "|" + el.plz.value.trim() !== key) return null;   // inzwischen geändert
+  const km = String(lage.km).replace(".", ",");
+  if (lage.status == "ok") zeigeInfo(`✓ Wir liefern zu dir (ca. ${km} km Fahrweg).`);
+  else if (lage.status == "zu_weit") zeigeInfo(`Leider liefern wir nur bis 5 km Fahrweg. Zu dir sind es ca. ${km} km.`, true);
+  else if (lage.status == "unbekannt") zeigeInfo("Adresse nicht gefunden. Bitte prüfe Schreibweise, Hausnummer und PLZ oder ruf uns an.", true);
+  else zeigeInfo("Die Entfernung kann gerade nicht geprüft werden.", true);
+  return lage;
+}
+["adresse","plz"].forEach(n => $("#form").elements[n].addEventListener("change", lieferpruefung));
+
+$("#form").addEventListener("submit", async e => {    // Bestellung per WhatsApp
   e.preventDefault();
   if (!korb.length){ $("#status").textContent = "Bitte wähle zuerst ein Gericht aus."; return; }
   const f = new FormData(e.target), wert = k => f.get(k).trim();
-  if (!wert("name") || !wert("telefon") || !wert("adresse")){ $("#status").textContent = "Bitte Name, Telefonnummer und Adresse eintragen."; return; }
-  if (wert("weg") == "online") return bezahleOnline({name:wert("name"), telefon:wert("telefon"), adresse:wert("adresse"), bemerkung:wert("notiz")});
-  const text = $("#text").value + `\n\nName: ${wert("name")}\nTelefon: ${wert("telefon")}\nAdresse: ${wert("adresse")}\nZahlungsart: ${wert("zahlung")}` + (wert("notiz") ? `\nBemerkung: ${wert("notiz")}` : "");
+  if (!wert("name") || !wert("telefon") || !wert("adresse") || !wert("plz")){ $("#status").textContent = "Bitte Name, Telefonnummer, Adresse und PLZ eintragen."; return; }
+  if (!/\d/.test(wert("adresse")) || !/^\d{5}$/.test(wert("plz"))){ $("#status").textContent = "Bitte Straße mit Hausnummer und eine 5-stellige PLZ eintragen."; return; }
+  const schonGeprueft = !!(lagen[wert("adresse") + "|" + wert("plz")] || {}).status;
+  const lage = schonGeprueft ? lagen[wert("adresse") + "|" + wert("plz")] : await lieferpruefung();
+  if (!lage || lage.status == "zu_weit" || lage.status == "unbekannt"){ $("#status").textContent = $("#lieferinfo").textContent; return; }
+  if (wert("weg") == "online") return bezahleOnline({name:wert("name"), telefon:wert("telefon"), adresse:wert("adresse"), bemerkung:wert("notiz"), plz:wert("plz")});
+  const text = $("#text").value + `\n\nName: ${wert("name")}\nTelefon: ${wert("telefon")}\nAdresse: ${wert("adresse")}, ${wert("plz")}\nEntfernung: ${lage.status == "ok" ? "ca. " + String(lage.km).replace(".", ",") + " km" : "NICHT GEPRÜFT"}\nZahlungsart: Bar / Karte bei Übergabe` + (wert("notiz") ? `\nBemerkung: ${wert("notiz")}` : "");
   const a = document.createElement("a");
   a.href = "https://wa.me/491772148328?text=" + encodeURIComponent(text);
-  a.target = "_blank"; a.rel = "noopener"; a.click();
+  a.target = "_blank"; a.rel = "noopener";
+  if (schonGeprueft) a.click(); else location.href = a.href;   // nach Wartezeit würde ein neuer Tab blockiert
   $("#status").textContent = "WhatsApp wird geöffnet. Bitte dort noch auf „Senden“ tippen.";
 });
-const WA_HINWEIS = $("#zeithinweis").textContent;
-const ONLINE_HINWEIS = "Die geschätzte Liefer-/Abholzeit beträgt in der Regel ca. 30–45 Minuten. Du wirst zur sicheren Zahlungsseite von Stripe weitergeleitet.";
 function zahlweg(){                                  // Anzeige je nach Zahlweg
   const online = $("#form").elements.weg.value == "online";
-  $("#art").hidden = online;
+  $("#sendehinweis").hidden = online;
   $("#senden").textContent = online ? "Zahlungspflichtig bestellen" : "Jetzt per WhatsApp bestellen";
-  $("#zeithinweis").textContent = online ? ONLINE_HINWEIS : WA_HINWEIS;
 }
 $("#form").addEventListener("change", zahlweg);
 window.addEventListener("pageshow", () => { $("#senden").disabled = false; zahlweg(); });
@@ -436,17 +477,41 @@ window.addEventListener("pageshow", () => { $("#senden").disabled = false; zahlw
 async function bezahleOnline(kunde){                 // Preise berechnet ausschließlich der Server
   const knopf = $("#senden"); knopf.disabled = true; $("#status").textContent = "Einen Moment, die Zahlung wird vorbereitet …";
   try {
+    try { localStorage.setItem("korb", JSON.stringify(korb)); } catch {}
     const antwort = await fetch("/.netlify/functions/create-checkout", {method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({kunde, artikel: korb.map(p => p.auswahl)})});
-    const daten = await antwort.json();
-    if (!antwort.ok || !daten.url) throw new Error(daten.fehler);
+    const roh = await antwort.text();
+    let daten = {}; try { daten = JSON.parse(roh); } catch {}
+    if (!antwort.ok || !daten.url) throw new Error(daten.fehler || `Server-Fehler ${antwort.status}: ${roh.replace(/<[^>]*>/g," ").trim().slice(0,200) || "leere Antwort"}`);
     location.href = daten.url;
   } catch (err) {
     knopf.disabled = false;
-    $("#status").textContent = (err.message && !/JSON|fetch|undefined/i.test(err.message) ? err.message : "Online-Zahlung ist gerade nicht möglich.") + " Du kannst stattdessen per WhatsApp bestellen.";
+    $("#status").textContent = "Fehler: " + err.message + " – Du kannst stattdessen „Bar / Karte bei Übergabe“ wählen.";
   }
 }
 zeige();
+
+async function nachZahlung(){                        // Rückkehr von Stripe: /?paid=1
+  const q = new URLSearchParams(location.search);
+  if (q.get("paid") !== "1") return;
+  const d = $("#bezahlt"); if (!d.open) d.showModal();
+  $("#bz-neu").hidden = true; $("#bz-titel").textContent = "Zahlung wird geprüft …"; $("#bz-text").textContent = "Einen Moment bitte.";
+  try {
+    const antwort = await fetch("/.netlify/functions/check-payment?session_id=" + encodeURIComponent(q.get("session_id") || ""));
+    const daten = await antwort.json();
+    if (!antwort.ok || !daten.text) throw new Error(daten.fehler);
+    $("#bz-titel").textContent = "Bezahlt! Noch ein Schritt";
+    $("#bz-text").textContent = "Tippe auf den Button und dann in WhatsApp auf „Senden“. Erst dann kommt deine Bestellung bei uns an.";
+    const a = $("#bz-senden"); a.href = "https://wa.me/491772148328?text=" + encodeURIComponent(daten.text); a.hidden = false;
+    korb = []; zeige();
+  } catch (err) {
+    $("#bz-titel").textContent = "Zahlung nicht bestätigt";
+    $("#bz-text").textContent = (err.message && !/JSON|fetch|undefined/i.test(err.message) ? err.message : "Die Prüfung hat nicht geklappt.") + " Wurde Geld abgebucht, ruf uns bitte an: +49 177 2148328";
+    $("#bz-neu").hidden = false;
+  }
+}
+$("#bz-neu").addEventListener("click", nachZahlung);
+nachZahlung();
 </script>
 </body>
 </html>
